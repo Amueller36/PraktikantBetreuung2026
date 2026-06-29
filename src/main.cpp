@@ -4,18 +4,12 @@
 #include "config.h"
 
 // ============================================================
-// UEBUNG 02: TEMPERATUR + LUFTFEUCHTIGKEIT AUF D1
+// LOESUNG 02: TEMPERATUR + LUFTFEUCHTIGKEIT AUF D1
 // ============================================================
-// Ziel:
-// Der Schüler lernt, wie man Messwerte von einem Sensor liest.
-//
-// Hardware für diese Übung:
+// Wichtig für diese Übung:
 // - Touch Sensor von D1 abziehen
 // - Temperatur-/Luftfeuchtigkeitssensor auf D1 stecken
-//
-// Wichtig:
-// In dieser Übung kann nicht gleichzeitig der Touch Sensor auf D1 stecken.
-// D1 ist hier der Daten-Pin des Temperatur-/Feuchtigkeitssensors.
+// - In config.h prüfen, ob DHT11 oder DHT22 eingestellt ist
 
 SSD1306 display(OLED_ADDRESS, OLED_SDA, OLED_SCL);
 DHT dht(TEMP_HUM_PIN, TEMP_HUM_TYPE);
@@ -29,7 +23,7 @@ const unsigned long messIntervall = 2000;
 void zeichneStartbildschirm() {
   display.clear();
   display.setFont(ArialMT_Plain_10);
-  display.drawString(0, 0, "Uebung 02");
+  display.drawString(0, 0, "Loesung 02");
   display.drawString(0, 16, "Temp + Feuchte");
   display.drawString(0, 32, "Sensor auf D1");
   display.display();
@@ -42,6 +36,8 @@ void setup() {
   display.clear();
   display.setFont(ArialMT_Plain_10);
 
+  // dht.begin() startet die Sensor-Bibliothek.
+  // Ohne diesen Aufruf kann die Bibliothek keine Messwerte holen.
   dht.begin();
 
   zeichneStartbildschirm();
@@ -51,18 +47,20 @@ void setup() {
 }
 
 void loop() {
+  // Wir messen nicht in jedem loop-Durchlauf.
+  // DHT-Sensoren brauchen etwas Zeit zwischen Messungen.
+  // millis() ist besser als delay(), weil das Programm dadurch erweiterbar bleibt.
   if (millis() - letzteMessung >= messIntervall) {
     letzteMessung = millis();
 
-    // TODO 1:
-    // Lies die Temperatur vom Sensor.
-    // Tipp:
-    // temperatur = dht.readTemperature();
+    // LOESUNG TODO 1:
+    // readTemperature() fragt den Sensor nach der Temperatur in Grad Celsius.
+    // Der Wert wird in einer float-Variable gespeichert, weil Kommazahlen möglich sind.
+    temperatur = dht.readTemperature();
 
-    // TODO 2:
-    // Lies die Luftfeuchtigkeit vom Sensor.
-    // Tipp:
-    // luftfeuchtigkeit = dht.readHumidity();
+    // LOESUNG TODO 2:
+    // readHumidity() fragt den Sensor nach der relativen Luftfeuchtigkeit in Prozent.
+    luftfeuchtigkeit = dht.readHumidity();
 
     if (isnan(temperatur) || isnan(luftfeuchtigkeit)) {
       display.clear();
@@ -80,21 +78,23 @@ void loop() {
     display.setFont(ArialMT_Plain_10);
     display.drawString(0, 0, "Klima-Monitor");
 
-    // TODO 3:
-    // Zeige die Temperatur auf dem OLED an.
-    // Tipp:
-    // display.drawString(0, 18, "Temp: " + String(temperatur) + " C");
+    // LOESUNG TODO 3:
+    // String(temperatur, 1) zeigt nur eine Nachkommastelle.
+    // Das ist auf dem kleinen OLED lesbarer als sehr viele Kommastellen.
+    display.drawString(0, 18, "Temp: " + String(temperatur, 1) + " C");
 
-    // TODO 4:
-    // Zeige die Luftfeuchtigkeit auf dem OLED an.
-    // Tipp:
-    // display.drawString(0, 34, "Feuchte: " + String(luftfeuchtigkeit) + " %");
+    // LOESUNG TODO 4:
+    // Auch die Feuchtigkeit wird mit einer Nachkommastelle angezeigt.
+    display.drawString(0, 34, "Feuchte: " + String(luftfeuchtigkeit, 1) + " %");
 
-    // TODO 5:
-    // Bonus: Wenn temperatur groesser als 28 ist, zeige "Warm!" an.
-    // Sonst zeige "OK" an.
-    // Tipp:
-    // if (temperatur > 28) { ... } else { ... }
+    // LOESUNG TODO 5:
+    // Eine einfache if/else-Entscheidung macht aus einem Messwert eine Aussage.
+    // So funktioniert später auch eine Warnung oder ein Alarm.
+    if (temperatur > 28) {
+      display.drawString(0, 50, "Status: Warm!");
+    } else {
+      display.drawString(0, 50, "Status: OK");
+    }
 
     display.display();
 
