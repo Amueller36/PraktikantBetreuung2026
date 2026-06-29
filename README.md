@@ -62,6 +62,7 @@ git checkout 01-touch-led-basics-solution
 | `07-space-invaders-showoff-solution` | Lösung zu Branch 07 |
 | `08-pong-touch-control` | Pong mit derselben Touch-Steuerung wie Space Invaders |
 | `08-pong-touch-control-solution` | Lösung zu Branch 08 |
+| `showoff` | Automatischer Space-Invaders-Demo-Modus ohne Aufgaben: das Spiel spielt sich selbst |
 
 ## Empfohlener Ablauf für 6 Stunden
 
@@ -72,6 +73,7 @@ git checkout 01-touch-led-basics-solution
 5. **60 Minuten:** `04-pong-guided`. Positionen, Bewegung und Kollisionen.
 6. **60 Minuten:** `05-flappy-guided` oder `08-pong-touch-control`.
 7. **Restzeit:** `07-space-invaders-showoff` vorführen oder `06-free-build` als eigenes Mini-Projekt.
+8. **Showoff:** `showoff` starten, wenn am Ende ein fertiger Demo-Modus gezeigt werden soll.
 
 ## Touch-Steuerung in Branch 07 und 08
 
@@ -84,6 +86,19 @@ Nur ein Sensor erzeugt drei Bewegungsarten:
 | Lange berühren | Spieler bewegt sich nach unten |
 
 Die wichtige Idee: Ein Programm kann nicht nur lesen, **ob** ein Sensor aktiv ist, sondern auch **wie lange** er aktiv ist.
+
+
+## Showoff-Branch
+
+Der Branch `showoff` ist kein Aufgabenbranch. Er ist als kleine Vorführung gedacht: Ein Space-Invaders-ähnliches Spiel läuft automatisch auf dem OLED. Das Raumschiff sucht selbst einen Gegner, bewegt sich passend nach oben oder unten und schießt automatisch.
+
+Starten:
+
+```bash
+git checkout showoff
+```
+
+Dieser Branch eignet sich gut als Motivation am Anfang oder als Abschluss am Ende des Praktikumstags.
 
 ## Gute Links zum Nachlesen
 
