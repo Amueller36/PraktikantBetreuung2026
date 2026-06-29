@@ -3,55 +3,101 @@
 #include "config.h"
 
 // ============================================================
-// MAIN-BRANCH: HARDWARE-TEST
+// UEBUNG 04: MINI-PONG
 // ============================================================
-// Ziel:
-// Wir testen, ob OLED, Touch Sensor auf D1 und LED grundsätzlich funktionieren.
-// In diesem Branch muss der Schüler noch nichts programmieren.
+// Spielidee:
+// Der Ball fliegt über den Bildschirm.
+// Der Spieler bewegt mit dem Touch Sensor den Schläger nach oben.
+// Ohne Touch fällt der Schläger langsam nach unten.
 
 SSD1306 display(OLED_ADDRESS, OLED_SDA, OLED_SCL);
 
-bool touchIstAktiv() {
-  int pinWert = digitalRead(TOUCH_PIN);
-  return pinWert == TOUCH_ACTIVE_STATE;
+int ballX = 64;
+int ballY = 32;
+int ballVX = 2;
+int ballVY = 1;
+
+int paddleY = 24;
+const int paddleX = 4;
+const int paddleW = 3;
+const int paddleH = 16;
+
+int score = 0;
+
+bool touchAktiv() {
+  return digitalRead(TOUCH_PIN) == TOUCH_ACTIVE_STATE;
+}
+
+void resetBall() {
+  ballX = 64;
+  ballY = 32;
+  ballVX = 2;
+  ballVY = random(0, 2) == 0 ? 1 : -1;
 }
 
 void setup() {
   Serial.begin(115200);
+  randomSeed(analogRead(A0));
 
   pinMode(TOUCH_PIN, INPUT);
-  pinMode(LED_PIN, OUTPUT);
 
   display.init();
   display.clear();
   display.setFont(ArialMT_Plain_10);
-
-  display.drawString(0, 0, "Crowtail Workshop");
-  display.drawString(0, 16, "Touch: D1");
-  display.drawString(0, 32, "LED: siehe config.h");
+  display.drawString(0, 0, "Mini-Pong");
+  display.drawString(0, 18, "Touch = hoch");
+  display.drawString(0, 36, "TODOs loesen");
   display.display();
-
   delay(1500);
-  Serial.println("Hardware-Test gestartet");
 }
 
 void loop() {
-  bool beruehrt = touchIstAktiv();
+  bool beruehrt = touchAktiv();
 
-  // Wenn der Touch Sensor berührt wird, schalten wir die LED ein.
-  digitalWrite(LED_PIN, beruehrt ? HIGH : LOW);
+  // TODO 1:
+  // Bewege den Schläger.
+  // Wenn beruehrt true ist, soll paddleY kleiner werden.
+  // Sonst soll paddleY größer werden.
+  // Tipp:
+  // if (beruehrt) { paddleY -= 2; } else { paddleY += 1; }
+
+  // TODO 2:
+  // Begrenze den Schläger, damit er nicht aus dem Bildschirm verschwindet.
+  // Tipp:
+  // if (paddleY < 12) paddleY = 12;
+  // if (paddleY > SCREEN_H - paddleH) paddleY = SCREEN_H - paddleH;
+
+  ballX += ballVX;
+  ballY += ballVY;
+
+  if (ballY <= 12 || ballY >= SCREEN_H - 1) {
+    ballVY = -ballVY;
+  }
+
+  if (ballX >= SCREEN_W - 2) {
+    ballVX = -ballVX;
+  }
+
+  // TODO 3:
+  // Prüfe, ob der Ball den Schläger trifft.
+  // Bedingung:
+  // ballX <= paddleX + paddleW
+  // ballY liegt zwischen paddleY und paddleY + paddleH
+  // Wenn ja: ballVX umdrehen und score erhöhen.
+
+  // TODO 4:
+  // Wenn der Ball links aus dem Bild fliegt, ist der Punkt verloren.
+  // Tipp:
+  // if (ballX < 0) { score = 0; resetBall(); }
 
   display.clear();
   display.setFont(ArialMT_Plain_10);
-  display.drawString(0, 0, "Hardware-Test");
-  display.drawString(0, 16, "Sensor-Port: D1");
+  display.drawString(0, 0, "Score: " + String(score));
+  display.drawHorizontalLine(0, 10, SCREEN_W);
 
-  if (beruehrt) {
-    display.drawString(0, 36, "Touch erkannt!");
-  } else {
-    display.drawString(0, 36, "Nicht beruehrt");
-  }
+  display.fillRect(paddleX, paddleY, paddleW, paddleH);
+  display.fillRect(ballX, ballY, 3, 3);
 
   display.display();
-  delay(100);
+  delay(35);
 }
