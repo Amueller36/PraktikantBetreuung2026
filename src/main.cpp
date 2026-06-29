@@ -236,8 +236,8 @@ void drawEnemies() {
     if (!enemyAlive[i]) continue;
 
     display.drawRect(enemyX[i], enemyY[i], ENEMY_W, ENEMY_H);
-    display.drawPixel(enemyX[i] + 2, enemyY[i] + 2);
-    display.drawPixel(enemyX[i] + 4, enemyY[i] + 2);
+    display.setPixel(enemyX[i] + 2, enemyY[i] + 2);
+    display.setPixel(enemyX[i] + 4, enemyY[i] + 2);
   }
 }
 
