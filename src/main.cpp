@@ -3,55 +3,118 @@
 #include "config.h"
 
 // ============================================================
-// MAIN-BRANCH: HARDWARE-TEST
+// UEBUNG 03: REAKTIONSSPIEL
 // ============================================================
-// Ziel:
-// Wir testen, ob OLED, Touch Sensor auf D1 und LED grundsätzlich funktionieren.
-// In diesem Branch muss der Schüler noch nichts programmieren.
+// Spielidee:
+// 1. Auf dem Display steht "Warte...".
+// 2. Nach einer zufälligen Zeit geht die LED an.
+// 3. Der Schüler muss so schnell wie möglich den Touch Sensor berühren.
+// 4. Die Reaktionszeit wird auf dem OLED angezeigt.
 
 SSD1306 display(OLED_ADDRESS, OLED_SDA, OLED_SCL);
 
-bool touchIstAktiv() {
+enum SpielZustand {
+  WARTEN_AUF_START,
+  WARTEN_AUF_SIGNAL,
+  SIGNAL_IST_AN,
+  ERGEBNIS_ANZEIGEN
+};
+
+SpielZustand zustand = WARTEN_AUF_START;
+
+unsigned long startZeit = 0;
+unsigned long signalZeit = 0;
+unsigned long reaktionsZeit = 0;
+unsigned long naechstesSignalNach = 0;
+
+int besteZeit = 9999;
+
+bool touchAktiv() {
   int pinWert = digitalRead(TOUCH_PIN);
   return pinWert == TOUCH_ACTIVE_STATE;
 }
 
+void text(String zeile1, String zeile2, String zeile3) {
+  display.clear();
+  display.setFont(ArialMT_Plain_10);
+  display.drawString(0, 0, zeile1);
+  display.drawString(0, 18, zeile2);
+  display.drawString(0, 36, zeile3);
+  display.display();
+}
+
 void setup() {
   Serial.begin(115200);
+  randomSeed(analogRead(A0));
 
   pinMode(TOUCH_PIN, INPUT);
   pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LOW);
 
   display.init();
-  display.clear();
-  display.setFont(ArialMT_Plain_10);
-
-  display.drawString(0, 0, "Crowtail Workshop");
-  display.drawString(0, 16, "Touch: D1");
-  display.drawString(0, 32, "LED: siehe config.h");
-  display.display();
-
-  delay(1500);
-  Serial.println("Hardware-Test gestartet");
+  text("Reaktionsspiel", "Touch auf D1", "Zum Start beruehren");
 }
 
 void loop() {
-  bool beruehrt = touchIstAktiv();
+  bool beruehrt = touchAktiv();
 
-  // Wenn der Touch Sensor berührt wird, schalten wir die LED ein.
-  digitalWrite(LED_PIN, beruehrt ? HIGH : LOW);
+  if (zustand == WARTEN_AUF_START) {
+    digitalWrite(LED_PIN, LOW);
 
-  display.clear();
-  display.setFont(ArialMT_Plain_10);
-  display.drawString(0, 0, "Hardware-Test");
-  display.drawString(0, 16, "Sensor-Port: D1");
-
-  if (beruehrt) {
-    display.drawString(0, 36, "Touch erkannt!");
-  } else {
-    display.drawString(0, 36, "Nicht beruehrt");
+    // TODO 1:
+    // Wenn der Touch Sensor beruehrt wird, soll das Spiel starten.
+    // Tipp:
+    // if (beruehrt) { ... }
+    // In den Klammern brauchst du:
+    // startZeit = millis();
+    // naechstesSignalNach = random(1500, 4500);
+    // zustand = WARTEN_AUF_SIGNAL;
+    // text("Warte...", "Nicht zu frueh!", "");
   }
 
-  display.display();
-  delay(100);
+  else if (zustand == WARTEN_AUF_SIGNAL) {
+    // TODO 2:
+    // Falls der Spieler zu frueh beruehrt, soll er neu starten muessen.
+    // Tipp: if (beruehrt) { zustand = WARTEN_AUF_START; text(...); }
+
+    if (millis() - startZeit >= naechstesSignalNach) {
+      signalZeit = millis();
+      digitalWrite(LED_PIN, HIGH);
+      text("JETZT!", "Touch beruehren!", "");
+      zustand = SIGNAL_IST_AN;
+    }
+  }
+
+  else if (zustand == SIGNAL_IST_AN) {
+    // TODO 3:
+    // Wenn beruehrt wird, berechne die Reaktionszeit.
+    // Tipp:
+    // reaktionsZeit = millis() - signalZeit;
+    // digitalWrite(LED_PIN, LOW);
+    // zustand = ERGEBNIS_ANZEIGEN;
+  }
+
+  else if (zustand == ERGEBNIS_ANZEIGEN) {
+    // TODO 4:
+    // Wenn reaktionsZeit kleiner als besteZeit ist, speichere den neuen Rekord.
+    // Tipp: if (reaktionsZeit < besteZeit) { besteZeit = reaktionsZeit; }
+
+    display.clear();
+    display.setFont(ArialMT_Plain_10);
+    display.drawString(0, 0, "Ergebnis");
+    display.drawString(0, 18, "Zeit: " + String(reaktionsZeit) + " ms");
+    display.drawString(0, 34, "Best: " + String(besteZeit) + " ms");
+    display.drawString(0, 50, "Touch = Neustart");
+    display.display();
+
+    delay(700);
+
+    if (touchAktiv()) {
+      zustand = WARTEN_AUF_START;
+      text("Reaktionsspiel", "Touch auf D1", "Zum Start beruehren");
+      delay(500);
+    }
+  }
+
+  delay(20);
 }
