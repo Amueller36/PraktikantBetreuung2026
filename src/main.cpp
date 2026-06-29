@@ -6,7 +6,7 @@
 // BRANCH 08: PONG MIT DERSELBEN TOUCH-STEUERUNG
 // ============================================================
 // Ziel:
-// Ein Pong-Spiel, das genauso gesteuert wird wie Space Invaders.
+// Dies ist der Lösungsbranch: Pong wird genauso gesteuert wie Space Invaders.
 // Dadurch merkt der Schüler: Dieselbe Eingabe-Logik kann man in
 // verschiedenen Spielen wiederverwenden.
 //
@@ -86,19 +86,20 @@ void resetBall(int richtung) {
   ballY = SCREEN_H / 2;
   ballVX = 3 * richtung;
 
-  // TODO 1:
-  // Ändere die Start-Richtung des Balls nach oben/unten.
-  // Tipp: Probiere -2, -1, 1 oder 2.
-  ballVY = 2;
+  // LOESUNG TODO 1:
+  // Der Ball soll nicht immer exakt gleich starten.
+  // random(0, 2) liefert 0 oder 1. Daraus machen wir zufällig -2 oder +2.
+  // So fliegt der Ball mal nach oben und mal nach unten.
+  ballVY = random(0, 2) == 0 ? -2 : 2;
 }
 
 void updatePlayer() {
   int bewegung = berechneBewegungAusTouch();
 
-  // TODO 2:
-  // Ändere die Geschwindigkeit des Spielers.
-  // Kleine Zahl = leichter zu kontrollieren.
-  // Große Zahl = schneller, aber schwieriger.
+  // LOESUNG TODO 2:
+  // Die Geschwindigkeit ist bewusst 2.
+  // Damit kann der Schüler den Schläger noch kontrollieren.
+  // Bei 3 wird das Spiel schneller, aber auch unruhiger.
   int playerSpeed = 2;
 
   playerY = playerY + bewegung * playerSpeed;
@@ -138,10 +139,13 @@ void updateBall() {
   if (hitPlayerX && hitPlayerY && ballVX < 0) {
     ballVX = ballVX * -1;
 
-    // TODO 3:
-    // Mache den Ball nach dem Treffen schneller.
-    // Tipp: ballVX = ballVX + 1; funktioniert nur für positive Richtung.
-    // Für Anfänger reicht: Probiere hier erst einmal nichts zu ändern.
+    // LOESUNG TODO 3:
+    // Nach einem Treffer machen wir den Ball leicht schneller.
+    // Weil ballVX nach dem Umdrehen positiv ist, können wir +1 addieren.
+    // Damit es nicht unfair schnell wird, begrenzen wir den Wert auf 5.
+    if (ballVX < 5) {
+      ballVX = ballVX + 1;
+    }
   }
 
   // Kollision mit Computer-Schläger
