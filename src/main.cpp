@@ -3,12 +3,10 @@
 #include "config.h"
 
 // ============================================================
-// UEBUNG 04: MINI-PONG
+// LOESUNG 04: MINI-PONG
 // ============================================================
-// Spielidee:
-// Der Ball fliegt über den Bildschirm.
-// Der Spieler bewegt mit dem Touch Sensor den Schläger nach oben.
-// Ohne Touch fällt der Schläger langsam nach unten.
+// In Pong geht es um Positionen und Kollisionen.
+// Fast alles sind einfache Zahlen: x/y-Position, Geschwindigkeit, Score.
 
 SSD1306 display(OLED_ADDRESS, OLED_SDA, OLED_SCL);
 
@@ -46,7 +44,7 @@ void setup() {
   display.setFont(ArialMT_Plain_10);
   display.drawString(0, 0, "Mini-Pong");
   display.drawString(0, 18, "Touch = hoch");
-  display.drawString(0, 36, "TODOs loesen");
+  display.drawString(0, 36, "Loesung");
   display.display();
   delay(1500);
 }
@@ -54,18 +52,21 @@ void setup() {
 void loop() {
   bool beruehrt = touchAktiv();
 
-  // TODO 1:
-  // Bewege den Schläger.
-  // Wenn beruehrt true ist, soll paddleY kleiner werden.
-  // Sonst soll paddleY größer werden.
-  // Tipp:
-  // if (beruehrt) { paddleY -= 2; } else { paddleY += 1; }
+  // LOESUNG TODO 1:
+  // Der Schläger hat nur eine y-Position.
+  // Kleineres y bedeutet auf dem Display: weiter oben.
+  // Größeres y bedeutet: weiter unten.
+  if (beruehrt) {
+    paddleY -= 2;
+  } else {
+    paddleY += 1;
+  }
 
-  // TODO 2:
-  // Begrenze den Schläger, damit er nicht aus dem Bildschirm verschwindet.
-  // Tipp:
-  // if (paddleY < 12) paddleY = 12;
-  // if (paddleY > SCREEN_H - paddleH) paddleY = SCREEN_H - paddleH;
+  // LOESUNG TODO 2:
+  // Grenzen verhindern, dass der Schläger aus dem sichtbaren Bereich läuft.
+  // Oben lassen wir Platz für die HUD-Zeile, deshalb 12 statt 0.
+  if (paddleY < 12) paddleY = 12;
+  if (paddleY > SCREEN_H - paddleH) paddleY = SCREEN_H - paddleH;
 
   ballX += ballVX;
   ballY += ballVY;
@@ -78,17 +79,25 @@ void loop() {
     ballVX = -ballVX;
   }
 
-  // TODO 3:
-  // Prüfe, ob der Ball den Schläger trifft.
-  // Bedingung:
-  // ballX <= paddleX + paddleW
-  // ballY liegt zwischen paddleY und paddleY + paddleH
-  // Wenn ja: ballVX umdrehen und score erhöhen.
+  // LOESUNG TODO 3:
+  // Eine Kollision prüfen wir getrennt für X und Y.
+  // X: Der Ball ist weit genug links beim Schläger.
+  // Y: Der Ball liegt zwischen oberer und unterer Kante des Schlägers.
+  bool trifftSchlaegerX = ballX <= paddleX + paddleW && ballX >= paddleX;
+  bool trifftSchlaegerY = ballY >= paddleY && ballY <= paddleY + paddleH;
 
-  // TODO 4:
-  // Wenn der Ball links aus dem Bild fliegt, ist der Punkt verloren.
-  // Tipp:
-  // if (ballX < 0) { score = 0; resetBall(); }
+  if (trifftSchlaegerX && trifftSchlaegerY && ballVX < 0) {
+    ballVX = -ballVX;
+    score++;
+  }
+
+  // LOESUNG TODO 4:
+  // Wenn der Ball links aus dem Bild fliegt, hat der Spieler verfehlt.
+  // Wir setzen Score und Ball zurück, damit sofort eine neue Runde startet.
+  if (ballX < 0) {
+    score = 0;
+    resetBall();
+  }
 
   display.clear();
   display.setFont(ArialMT_Plain_10);
