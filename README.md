@@ -29,12 +29,26 @@ git branch
 | `04-pong-guided` | Pong-Grundgerüst mit TODOs |
 | `05-flappy-guided` | Flappy-Bird-Grundgerüst mit TODOs |
 | `06-free-build` | Freies Abschlussprojekt |
+| `07-space-invaders-showoff` | Cooles Space-Invaders-Minispiel mit Touch-Steuerung |
+| `08-pong-touch-control` | Pong mit derselben Touch-Steuerung wie Space Invaders |
 
 Branch wechseln:
 
 ```bash
 git checkout 01-touch-led-basics
 ```
+
+## Spezielle Touch-Steuerung in Branch 07 und 08
+
+In den Showoff-Spielen wird nur ein Touch Sensor benutzt:
+
+| Aktion | Bewegung |
+|---|---|
+| Nicht berühren | Spieler bewegt sich nach oben |
+| Kurz berühren | Spieler bleibt stehen |
+| Länger gedrückt halten | Spieler bewegt sich nach unten |
+
+Dadurch kann der Schüler ein Spiel mit nur einem Sensor steuern.
 
 ## Vor dem Unterricht testen
 
