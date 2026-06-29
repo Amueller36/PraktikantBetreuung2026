@@ -3,13 +3,10 @@
 #include "config.h"
 
 // ============================================================
-// UEBUNG 03: REAKTIONSSPIEL
+// LOESUNG 03: REAKTIONSSPIEL
 // ============================================================
-// Spielidee:
-// 1. Auf dem Display steht "Warte...".
-// 2. Nach einer zufälligen Zeit geht die LED an.
-// 3. Der Schüler muss so schnell wie möglich den Touch Sensor berühren.
-// 4. Die Reaktionszeit wird auf dem OLED angezeigt.
+// Dieses Programm zeigt eine wichtige Programmieridee:
+// Ein Spiel hat Zustände. Je nach Zustand reagiert der Code anders.
 
 SSD1306 display(OLED_ADDRESS, OLED_SDA, OLED_SCL);
 
@@ -61,21 +58,31 @@ void loop() {
   if (zustand == WARTEN_AUF_START) {
     digitalWrite(LED_PIN, LOW);
 
-    // TODO 1:
-    // Wenn der Touch Sensor beruehrt wird, soll das Spiel starten.
-    // Tipp:
-    // if (beruehrt) { ... }
-    // In den Klammern brauchst du:
-    // startZeit = millis();
-    // naechstesSignalNach = random(1500, 4500);
-    // zustand = WARTEN_AUF_SIGNAL;
-    // text("Warte...", "Nicht zu frueh!", "");
+    // LOESUNG TODO 1:
+    // Der Touch startet eine neue Runde.
+    // millis() merkt sich den Startzeitpunkt.
+    // random(1500, 4500) sorgt dafür, dass das Signal nicht vorhersehbar ist.
+    if (beruehrt) {
+      startZeit = millis();
+      naechstesSignalNach = random(1500, 4500);
+      zustand = WARTEN_AUF_SIGNAL;
+      text("Warte...", "Nicht zu frueh!", "");
+      delay(300); // kleiner Schutz, damit der Start-Touch nicht als Frühstart zählt
+    }
   }
 
   else if (zustand == WARTEN_AUF_SIGNAL) {
-    // TODO 2:
-    // Falls der Spieler zu frueh beruehrt, soll er neu starten muessen.
-    // Tipp: if (beruehrt) { zustand = WARTEN_AUF_START; text(...); }
+    // LOESUNG TODO 2:
+    // Wenn der Spieler zu früh berührt, ist die Runde ungültig.
+    // Das macht das Spiel fair: Man darf nicht einfach gedrückt halten.
+    if (beruehrt) {
+      zustand = WARTEN_AUF_START;
+      text("Zu frueh!", "Nochmal starten", "Touch loslassen");
+      digitalWrite(LED_PIN, LOW);
+      delay(900);
+      text("Reaktionsspiel", "Touch auf D1", "Zum Start beruehren");
+      return;
+    }
 
     if (millis() - startZeit >= naechstesSignalNach) {
       signalZeit = millis();
@@ -86,18 +93,23 @@ void loop() {
   }
 
   else if (zustand == SIGNAL_IST_AN) {
-    // TODO 3:
-    // Wenn beruehrt wird, berechne die Reaktionszeit.
-    // Tipp:
-    // reaktionsZeit = millis() - signalZeit;
-    // digitalWrite(LED_PIN, LOW);
-    // zustand = ERGEBNIS_ANZEIGEN;
+    // LOESUNG TODO 3:
+    // Die Reaktionszeit ist die Differenz zwischen Jetzt und dem Signal-Zeitpunkt.
+    // Beispiel: Signal bei 5000 ms, Touch bei 5320 ms => 320 ms Reaktionszeit.
+    if (beruehrt) {
+      reaktionsZeit = millis() - signalZeit;
+      digitalWrite(LED_PIN, LOW);
+      zustand = ERGEBNIS_ANZEIGEN;
+    }
   }
 
   else if (zustand == ERGEBNIS_ANZEIGEN) {
-    // TODO 4:
-    // Wenn reaktionsZeit kleiner als besteZeit ist, speichere den neuen Rekord.
-    // Tipp: if (reaktionsZeit < besteZeit) { besteZeit = reaktionsZeit; }
+    // LOESUNG TODO 4:
+    // Ein Rekord ist nur dann ein Rekord, wenn die neue Zeit kleiner ist.
+    // Kleinere Reaktionszeit = schneller reagiert.
+    if (reaktionsZeit < besteZeit) {
+      besteZeit = reaktionsZeit;
+    }
 
     display.clear();
     display.setFont(ArialMT_Plain_10);
