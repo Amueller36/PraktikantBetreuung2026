@@ -7,8 +7,8 @@
 // ============================================================
 // Ziel:
 // Ein kleines Space-Invaders-Spiel auf dem OLED Display.
-// Der Schüler sieht hier ein fertigeres Spiel, darf aber an klaren
-// TODO-Stellen kleine Änderungen vornehmen.
+// Dies ist der Lösungsbranch zum Showoff-Spiel.
+// Die ehemaligen TODO-Stellen sind fertig implementiert und erklärt.
 //
 // Steuerung mit NUR EINEM Touch Sensor auf D1:
 // - Nicht berühren       -> Raumschiff fliegt nach oben
@@ -133,10 +133,11 @@ bool alleGegnerBesiegt() {
 void updateShip() {
   int bewegung = berechneBewegungAusTouch();
 
-  // TODO 1:
-  // Ändere die Geschwindigkeit des Raumschiffs.
-  // Tipp: Aus 2 kann 1, 3 oder 4 werden.
-  int shipSpeed = 2;
+  // LOESUNG TODO 1:
+  // Die Geschwindigkeit bestimmt, wie viele Pixel das Schiff pro Frame wandert.
+  // 3 ist ein guter Kompromiss: schneller als 2, aber noch kontrollierbar.
+  // Wenn der Schüler es schwerer machen will, kann er hier 4 testen.
+  int shipSpeed = 3;
 
   shipY = shipY + bewegung * shipSpeed;
 
@@ -153,10 +154,11 @@ void updateBullet() {
     bulletX = SHIP_X + SHIP_W + 1;
     bulletY = shipY + SHIP_H / 2;
   } else {
-    // TODO 2:
-    // Ändere die Geschwindigkeit der Kugel.
-    // Tipp: Eine größere Zahl macht das Spiel einfacher.
-    bulletX = bulletX + 4;
+    // LOESUNG TODO 2:
+    // Die Kugel bewegt sich nach rechts.
+    // +5 bedeutet: In jedem Frame springt sie 5 Pixel weiter.
+    // Das macht Treffer etwas leichter, weil die Kugel schnell bei den Gegnern ist.
+    bulletX = bulletX + 5;
 
     if (bulletX > SCREEN_W) {
       bulletActive = false;
