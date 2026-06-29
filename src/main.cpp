@@ -3,55 +3,77 @@
 #include "config.h"
 
 // ============================================================
-// MAIN-BRANCH: HARDWARE-TEST
+// UEBUNG 06: FREIES ABSCHLUSSPROJEKT
 // ============================================================
 // Ziel:
-// Wir testen, ob OLED, Touch Sensor auf D1 und LED grundsätzlich funktionieren.
-// In diesem Branch muss der Schüler noch nichts programmieren.
+// Der Schüler baut etwas Eigenes.
+// Beispiele:
+// - Klickzähler
+// - Mini-Alarmanlage
+// - Reaktions-Timer
+// - Virtuelles Haustier
+// - Geheimcode mit Touch Sensor
 
 SSD1306 display(OLED_ADDRESS, OLED_SDA, OLED_SCL);
 
-bool touchIstAktiv() {
-  int pinWert = digitalRead(TOUCH_PIN);
-  return pinWert == TOUCH_ACTIVE_STATE;
+int zaehler = 0;
+bool letzterTouch = false;
+
+bool touchAktiv() {
+  return digitalRead(TOUCH_PIN) == TOUCH_ACTIVE_STATE;
 }
 
 void setup() {
   Serial.begin(115200);
-
   pinMode(TOUCH_PIN, INPUT);
   pinMode(LED_PIN, OUTPUT);
 
   display.init();
   display.clear();
   display.setFont(ArialMT_Plain_10);
-
-  display.drawString(0, 0, "Crowtail Workshop");
-  display.drawString(0, 16, "Touch: D1");
-  display.drawString(0, 32, "LED: siehe config.h");
+  display.drawString(0, 0, "Freies Projekt");
+  display.drawString(0, 18, "Baue etwas!");
+  display.drawString(0, 36, "Touch auf D1");
   display.display();
-
   delay(1500);
-  Serial.println("Hardware-Test gestartet");
 }
 
 void loop() {
-  bool beruehrt = touchIstAktiv();
+  bool touch = touchAktiv();
 
-  // Wenn der Touch Sensor berührt wird, schalten wir die LED ein.
-  digitalWrite(LED_PIN, beruehrt ? HIGH : LOW);
+  // TODO 1:
+  // Wähle eine Projektidee.
+  // Schreibe sie als Kommentar hier hin.
+  // Beispiel: Ich baue einen Klickzaehler.
+
+  // TODO 2:
+  // Reagiere auf eine neue Berührung.
+  // Wichtig: Wir zählen nur, wenn vorher nicht berührt wurde.
+  if (touch && !letzterTouch) {
+    // Beispiel-Code: zaehler hochzählen.
+    zaehler++;
+
+    // TODO 3:
+    // Schalte die LED kurz ein oder ändere eine Variable.
+    // Tipp: digitalWrite(LED_PIN, HIGH);
+  }
+
+  // TODO 4:
+  // Wenn nicht berührt wird, kann die LED wieder ausgehen.
+  // Tipp: if (!touch) { digitalWrite(LED_PIN, LOW); }
+
+  letzterTouch = touch;
 
   display.clear();
   display.setFont(ArialMT_Plain_10);
-  display.drawString(0, 0, "Hardware-Test");
-  display.drawString(0, 16, "Sensor-Port: D1");
+  display.drawString(0, 0, "Mein Projekt");
+  display.drawString(0, 18, "Zaehler: " + String(zaehler));
 
-  if (beruehrt) {
-    display.drawString(0, 36, "Touch erkannt!");
-  } else {
-    display.drawString(0, 36, "Nicht beruehrt");
-  }
+  // TODO 5:
+  // Zeige eigene Texte auf dem Display an.
+  // Beispiel:
+  // display.drawString(0, 40, "Hallo!");
 
   display.display();
-  delay(100);
+  delay(50);
 }
